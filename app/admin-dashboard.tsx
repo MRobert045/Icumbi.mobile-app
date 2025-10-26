@@ -939,16 +939,18 @@ export default function AdminDashboard() {
         return
       }
 
-      console.log('User data:', { id: userData.id, role: userData.role, name: userData.full_name })
+      // Type assertion for userData
+      const userProfile = userData as any
+      console.log('User data:', { id: userProfile.id, role: userProfile.role, name: userProfile.full_name })
 
-      if (userData.role !== 'admin') {
-        console.log('User is not admin:', userData.role)
+      if (userProfile.role !== 'admin') {
+        console.log('User is not admin:', userProfile.role)
         Alert.alert('Ikosa', 'Nta bucukumbuzi bwo gucunga busanganywe.')
         return
       }
 
       console.log('User is admin, setting profile and loading data...')
-      setProfile(userData)
+      setProfile(userProfile)
       await fetchAdminDashboardData()
       await fetchAdminActivities()
       
@@ -1379,12 +1381,13 @@ export default function AdminDashboard() {
         return
       }
       
-      if (userData.role !== 'admin') {
-        Alert.alert('Not Admin', `User role is: ${userData.role}`)
+      const userInfo = userData as any
+      if (userInfo.role !== 'admin') {
+        Alert.alert('Not Admin', `User role is: ${userInfo.role}`)
         return
       }
       
-      Alert.alert('Admin Auth Success', `Welcome ${userData.full_name}!`)
+      Alert.alert('Admin Auth Success', `Welcome ${userInfo.full_name}!`)
       
     } catch (error) {
       console.error('Auth test error:', error)
@@ -1455,8 +1458,9 @@ export default function AdminDashboard() {
         return
       }
       
+      const currentUser = userData as any
       Alert.alert('Auth Status', 
-        `User: ${userData.full_name}\nRole: ${userData.role}\nEmail: ${userData.email}`
+        `User: ${currentUser.full_name}\nRole: ${currentUser.role}\nEmail: ${currentUser.email}`
       )
       
     } catch (error) {

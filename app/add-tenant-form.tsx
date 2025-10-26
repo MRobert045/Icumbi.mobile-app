@@ -124,7 +124,7 @@ export default function AddTenantForm({ onBack, onSuccess }: AddTenantFormProps)
           return
         }
 
-        setAvailableRooms(roomsData || [])
+        setAvailableRooms(allRooms || [])
       }
 
     } catch (error) {

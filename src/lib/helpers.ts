@@ -318,32 +318,50 @@ export const uploadImageToStorage = async (
       throw new Error('No image URI provided')
     }
 
+    console.log('🖼️ [UPLOAD] Starting image upload process...')
+    console.log('🖼️ [UPLOAD] URI:', uri)
+    console.log('🖼️ [UPLOAD] Bucket:', bucket)
+
     // Generate unique filename if path not provided
     const timestamp = Date.now()
     const randomId = Math.random().toString(36).substring(7)
     const filename = path || `property-${timestamp}-${randomId}.jpg`
     
-    console.log('Uploading image:', { uri, filename, bucket })
+    console.log('🖼️ [UPLOAD] Generated filename:', filename)
     
     // Read file using expo-file-system for better compatibility
     let base64Data: string
     try {
-      console.log('Reading file from URI:', uri)
-      base64Data = await FileSystem.readAsStringAsync(uri, {
-        encoding: FileSystem.EncodingType.Base64,
+      console.log('📖 [UPLOAD] Reading file from URI...')
+      console.log('📖 [UPLOAD] FileSystem module check:', { 
+        hasReadAsStringAsync: typeof FileSystem.readAsStringAsync === 'function',
+        fileSystemModule: !!FileSystem
       })
-      console.log('File read successfully, size:', base64Data.length, 'characters')
+      
+      // Use base64 encoding string directly for compatibility
+      base64Data = await FileSystem.readAsStringAsync(uri, {
+        encoding: 'base64' as any,
+      })
+      console.log('✅ [UPLOAD] File read successfully, size:', base64Data.length, 'characters')
     } catch (fileError) {
-      console.error('Failed to read image file:', fileError)
+      console.error('❌ [UPLOAD] Failed to read image file:', fileError)
+      console.error('❌ [UPLOAD] Error details:', { 
+        message: fileError instanceof Error ? fileError.message : 'Unknown error',
+        uri,
+        hasReadAsStringAsync: typeof FileSystem.readAsStringAsync === 'function',
+        fileSystemKeys: Object.keys(FileSystem)
+      })
       throw new Error(`Failed to read image file: ${fileError instanceof Error ? fileError.message : 'Unknown error'}`)
     }
     
     // Validate file size
     if (!base64Data || base64Data.length === 0) {
+      console.error('❌ [UPLOAD] Image file is empty or corrupted')
       throw new Error('Image file is empty or corrupted')
     }
     
     // Convert base64 to blob
+    console.log('🔄 [UPLOAD] Converting base64 to blob...')
     const byteCharacters = atob(base64Data)
     const byteNumbers = new Array(byteCharacters.length)
     for (let i = 0; i < byteCharacters.length; i++) {
@@ -351,19 +369,27 @@ export const uploadImageToStorage = async (
     }
     const byteArray = new Uint8Array(byteNumbers)
     const blob = new Blob([byteArray], { type: 'image/jpeg' })
-    console.log('Image blob size:', blob.size, 'bytes', 'type:', blob.type)
+    console.log('✅ [UPLOAD] Blob created - size:', blob.size, 'bytes', 'type:', blob.type)
     
-    // Check if user is authenticated
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
-    if (authError || !user) {
-      console.error('User authentication failed:', authError)
-      throw new Error('User authentication required for image upload')
+    // Check file size (max 5MB)
+    if (blob.size > 5 * 1024 * 1024) {
+      console.error('❌ [UPLOAD] File too large:', blob.size, 'bytes')
+      throw new Error('Image file is too large. Maximum size is 5MB.')
     }
     
-    console.log('User authenticated:', user.id)
+    // Check if user is authenticated
+    console.log('🔐 [UPLOAD] Checking user authentication...')
+    const { data: { user }, error: authError } = await supabase.auth.getUser()
+    if (authError || !user) {
+      console.error('❌ [UPLOAD] User authentication failed:', authError)
+      throw new Error('User authentication required for image upload. Please log in again.')
+    }
+    
+    console.log('✅ [UPLOAD] User authenticated:', user.id)
     
     // Build per-user object path and upload to Supabase Storage
     const objectPath = `${user.id}/${filename}`
+    console.log('📤 [UPLOAD] Uploading to path:', objectPath)
 
     const { data, error } = await supabase.storage
       .from(bucket)
@@ -374,28 +400,38 @@ export const uploadImageToStorage = async (
       })
     
     if (error) {
-      console.error('Upload error:', error)
-      console.error('Upload error details:', {
+      console.error('❌ [UPLOAD] Upload error:', error)
+      console.error('❌ [UPLOAD] Error details:', {
         message: error.message,
         name: error.name,
-        cause: error.cause,
-        stack: error.stack
+        statusCode: (error as any).statusCode,
+        cause: error.cause
       })
-      throw new Error(`Failed to upload image: ${error.message}`)
+      
+      // Check for specific error types
+      if (error.message.includes('not found') || error.message.includes('bucket')) {
+        throw new Error('Storage bucket not configured. Please contact support.')
+      } else if (error.message.includes('policy') || error.message.includes('permission')) {
+        throw new Error('Permission denied. Please check your account permissions.')
+      } else if (error.message.includes('size')) {
+        throw new Error('Image file is too large. Maximum size is 5MB.')
+      } else {
+        throw new Error(`Upload failed: ${error.message}`)
+      }
     }
     
-    console.log('Upload successful:', data)
+    console.log('✅ [UPLOAD] Upload successful:', data)
     
     // Get public URL
     const { data: urlData } = supabase.storage
       .from(bucket)
       .getPublicUrl(objectPath)
     
-    console.log('Public URL:', urlData.publicUrl)
+    console.log('✅ [UPLOAD] Public URL generated:', urlData.publicUrl)
     return urlData.publicUrl
   } catch (error) {
-    console.error('Image upload failed:', error)
-    throw new Error(`Failed to upload image to storage: ${error instanceof Error ? error.message : 'Unknown error'}`)
+    console.error('❌ [UPLOAD] Image upload failed:', error)
+    throw new Error(`Failed to upload image: ${error instanceof Error ? error.message : 'Unknown error'}`)
   }
 }
 

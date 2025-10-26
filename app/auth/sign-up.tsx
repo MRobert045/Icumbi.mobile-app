@@ -305,7 +305,7 @@ export default function SignUpScreen({ onSuccess, onClose, onShowSignIn }: { onS
       
       // Create additional tenant records if needed
       try {
-        if (userData.role === 'tenant') {
+        if (userData && userData.role === 'tenant') {
           console.log('🔧 Creating additional tenant records...');
           
           // Try to create tenants record

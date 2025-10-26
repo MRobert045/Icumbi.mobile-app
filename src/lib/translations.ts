@@ -17,6 +17,8 @@ export interface Translations {
   next: string
   previous: string
   close: string
+  closeDialog: string
+  closeButton: string
   search: string
   filter: string
   sort: string
@@ -42,10 +44,15 @@ export interface Translations {
   resetPassword: string
   loginSuccess: string
   loginError: string
+  loginButton: string
+  loginBeforeAsk: string
+  loginBeforeAskMessage: string
   registerSuccess: string
   registerError: string
   logoutConfirm: string
   logoutSuccess: string
+  goToDashboardButton: string
+  sendMessageDescription: string
 
   // Profile
   myAccount: string
@@ -355,6 +362,8 @@ export const translations: Record<Language, Translations> = {
     next: 'Ukurikira',
     previous: 'Ubanza',
     close: 'Funga',
+    closeDialog: 'Funga',
+    closeButton: 'Funga',
     search: 'Shakisha',
     filter: 'Shungura',
     sort: 'Shungura',
@@ -379,10 +388,15 @@ export const translations: Record<Language, Translations> = {
     resetPassword: 'Vugurura ijambo ry\'ibanga',
     loginSuccess: 'Winjiye neza',
     loginError: 'Hari ikibazo mu kwinjira',
+    loginButton: 'Injira',
+    loginBeforeAsk: 'Injira mbere',
+    loginBeforeAskMessage: 'Ugomba kwinjira mbere yo gusaba cyangwa gutumira',
     registerSuccess: 'Iyandikishijwe neza',
     registerError: 'Hari ikibazo mu kwiyandikisha',
     logoutConfirm: 'Uremeza ko ushaka gusohoka?',
     logoutSuccess: 'Wasohotse neza',
+    goToDashboardButton: 'Jya ku kibaho',
+    sendMessageDescription: 'Ohereza ubutumwa',
 
     // Profile
     myAccount: 'Konti yawe',
@@ -691,6 +705,8 @@ export const translations: Record<Language, Translations> = {
     next: 'Next',
     previous: 'Previous',
     close: 'Close',
+    closeDialog: 'Close',
+    closeButton: 'Close',
     search: 'Search',
     filter: 'Filter',
     sort: 'Sort',
@@ -715,10 +731,15 @@ export const translations: Record<Language, Translations> = {
     resetPassword: 'Reset Password',
     loginSuccess: 'Successfully signed in',
     loginError: 'Error signing in',
+    loginButton: 'Login',
+    loginBeforeAsk: 'Login Required',
+    loginBeforeAskMessage: 'You must be logged in to make a request or inquiry',
     registerSuccess: 'Successfully registered',
     registerError: 'Error registering',
     logoutConfirm: 'Are you sure you want to sign out?',
     logoutSuccess: 'Successfully signed out',
+    goToDashboardButton: 'Go to Dashboard',
+    sendMessageDescription: 'Send a message',
 
     // Profile
     myAccount: 'My Account',

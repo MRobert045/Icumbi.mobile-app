@@ -16,6 +16,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { supabase } from '@/lib/supabase'
 import { formatCurrency, formatDate } from '@/lib/helpers'
+import { useLanguage } from '@/lib/languageContext'
 
 interface PropertyDetail {
   id: string
@@ -63,6 +64,7 @@ interface PropertiesPageProps {
 }
 
 export default function PropertiesPage({ onBack }: PropertiesPageProps) {
+  const { t, currentLanguage } = useLanguage()
   const [properties, setProperties] = useState<PropertyDetail[]>([])
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)

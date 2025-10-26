@@ -57,11 +57,13 @@ export default function SignInScreen({ onSuccess, onClose, onShowSignUp }: { onS
 
   // Countdown timer for resend
   useEffect(() => {
-    let timer: NodeJS.Timeout;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     if (resendCountdown > 0) {
       timer = setTimeout(() => setResendCountdown(resendCountdown - 1), 1000);
     }
-    return () => clearTimeout(timer);
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
   }, [resendCountdown]);
 
   const handleSignIn = async () => {
@@ -497,9 +499,10 @@ export default function SignInScreen({ onSuccess, onClose, onShowSignUp }: { onS
       console.error('Error sending email:', error);
       
       if (__DEV__) {
+        const errorMessage = error instanceof Error ? error.message : String(error);
         Alert.alert(
           'Email Service Error', 
-          `Failed to send email, but here's your PIN for testing: ${pin}\n\nError: ${error.message}`,
+          `Failed to send email, but here's your PIN for testing: ${pin}\n\nError: ${errorMessage}`,
           [{ text: 'OK' }]
         );
         return true;
@@ -1138,22 +1141,22 @@ export default function SignInScreen({ onSuccess, onClose, onShowSignUp }: { onS
                 {resetStep === 'pin' && (
                   <View style={styles.stepContainer}>
                     <Text style={styles.stepDescription}>
-                      {currentLanguage === 'en' 
-                        ? `Enter the 5-digit PIN sent to ${userEmail}`
-                        : `Andika umubare w'imibare 5 woherejwe kuri ${userEmail}`
+                      {currentLanguage === 'en'
+                        ? `Enter the 6-digit PIN sent to ${userEmail}`
+                        : `Andika umubare w'imibare 6 woherejwe kuri ${userEmail}`
                       }
                     </Text>
 
                     <TextInput
-                      label={currentLanguage === 'en' ? '5-Digit PIN' : 'Umubare w\'imibare 5'}
+                      label={currentLanguage === 'en' ? '6-Digit PIN' : 'Umubare w\'imibare 6'}
                       value={resetPin}
-                      onChangeText={(text) => setResetPin(text.replace(/\D/g, '').substring(0, 5))}
+                      onChangeText={(text) => setResetPin(text.replace(/\D/g, '').substring(0, 6))}
                       keyboardType="numeric"
                       style={styles.input}
                       mode="outlined"
                       left={<TextInput.Icon icon="shield-key-outline" />}
-                      placeholder="12345"
-                      maxLength={5}
+                      placeholder="123456"
+                      maxLength={6}
                       theme={{ colors: { primary: '#2563eb' } }}
                     />
 
@@ -1164,7 +1167,7 @@ export default function SignInScreen({ onSuccess, onClose, onShowSignUp }: { onS
                       mode="contained"
                       onPress={handleVerifyPin}
                       loading={isPinLoading}
-                      disabled={isPinLoading || resetPin.length !== 5}
+                      disabled={isPinLoading || resetPin.length !== 6}
                       style={styles.gradientBtn}
                       contentStyle={styles.gradientBtnContent}
                       labelStyle={styles.gradientBtnLabel}

@@ -263,13 +263,8 @@ function DashboardScreen() {
               console.log('✅ [ROLE_CHECK] User role from database:', userData?.role)
       console.log('✅ [ROLE_CHECK] User name:', userData?.full_name)
       
-      // Special case: Force tenant role for known tenant user
-      if (user.id === '08fd1661-dc25-44c5-82f1-b28e9dfc1ea8') {
-        console.log('🔧 [ROLE_CHECK] Special case: Forcing tenant role for Hakizimana jack')
-        setUserRole('tenant')
-      } else {
-        setUserRole(userData?.role || 'guest')
-      }
+      // Use the role from the database
+      setUserRole(userData?.role || 'guest')
       }
     } catch (error) {
       console.error('❌ [ROLE_CHECK] Error checking user role:', error)

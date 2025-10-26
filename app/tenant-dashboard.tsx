@@ -344,8 +344,13 @@ export default function TenantDashboard() {
         return
       }
     } catch (error) {
-      console.error('Error checking tenant:', error)
-      Alert.alert('Ikosa', 'Hari ikosa ryabaye mu gushaka amakuru yawe.')
+      console.error('❌ [TENANT_DASHBOARD] Error checking tenant:', error)
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred'
+      Alert.alert(
+        'Ikosa',
+        `Hari ikosa ryabaye mu gushaka amakuru yawe.\n\nError: ${errorMessage}\n\nKanda "OK" hanyuma ongeraho ukanya.`,
+        [{ text: 'OK', onPress: () => console.log('Error acknowledged') }]
+      )
     } finally {
       setLoading(false)
     }

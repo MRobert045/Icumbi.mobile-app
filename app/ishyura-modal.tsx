@@ -350,7 +350,7 @@ export default function IshyuraModal({ visible, onDismiss, onSuccess, user, sele
       // Group rooms by floor
       const floorsMap = new Map<number, Room[]>()
       
-      roomsData.forEach(room => {
+      roomsData.forEach((room: any) => {
         // Check if room is available based on checkout dates
         const isOccupied = occupiedRooms.has(room.id)
         const updatedRoom = {

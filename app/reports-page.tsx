@@ -170,7 +170,7 @@ const ReportsPage: React.FC<ReportsPageProps> = ({ onBack, userProfile }) => {
       let allRoomsWithTenants: any[] = []
       
       try {
-        const roomPromises = propertyIds.map(propertyId => 
+        const roomPromises = propertyIds.map((propertyId: string) => 
           supabase.rpc('get_property_rooms', {
             p_property_id: propertyId
           })

@@ -41,11 +41,13 @@ export default function ResetPasswordPinScreen() {
 
   // Countdown timer for resend
   useEffect(() => {
-    let timer: NodeJS.Timeout;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     if (resendCountdown > 0) {
       timer = setTimeout(() => setResendCountdown(resendCountdown - 1), 1000);
     }
-    return () => clearTimeout(timer);
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
   }, [resendCountdown]);
 
   const generateSecurePin = (): string => {
@@ -131,9 +133,10 @@ export default function ResetPasswordPinScreen() {
       
       // For development, still show the PIN even if email fails
       if (__DEV__) {
+        const errorMessage = error instanceof Error ? error.message : String(error);
         Alert.alert(
           'Email Service Error', 
-          `Failed to send email, but here's your PIN for testing: ${pin}\n\nError: ${error.message}`,
+          `Failed to send email, but here's your PIN for testing: ${pin}\n\nError: ${errorMessage}`,
           [{ text: 'OK' }]
         );
         return true; // Allow the flow to continue in development
